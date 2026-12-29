@@ -1,5 +1,7 @@
 # RiffleTrace
 
+[Open RiffleTrace · 在线体验](https://loaff123.github.io/riffletrace/)
+
 At 20 m³/s the example channel has **four depths at a specific energy of 1.785 m**. A 30-interval search finds just one of its two energy minima. RiffleTrace finds the turning points on both sides of the floodplain, shows each matching water level, and calculates the range of flows with competing minima.
 
 ## Explore a section
