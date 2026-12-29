@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3042">
+<title>RiffleTrace · Specific energy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <h1><svg aria-hidden="true" width="39" height="36" viewBox="0 0 39 36" fill="none" stroke-width="3.6" stroke-linecap="round">
+    <path stroke="#64e0e4" d="M2 8h9Q19 8 20 16T29 24h7M2 16h7q5 0 7 7t11 8"/>
+    <path stroke="#ffa775" d="M20 3q6 1 8 7t8 6"/>
+  </svg>RiffleTrace</h1>
+  <span class="subtitle" data-zh="明渠比能分析">Open-channel specific energy</span>
+  <button id="help" data-zh="原理">Method</button>
+  <button id="language" lang="zh-CN">中文</button>
+</div></header>
+<main class="wrap">
+<div class="tools">
+  <div class="design">
+    <label for="example" data-zh="断面">Cross section</label>
+    <select id="example">
+      <option value="bench" data-zh="双侧滩地">Floodplain bench</option>
+      <option value="high" data-zh="高岸反例">High banks</option>
+      <option value="flume" data-zh="量水槽">Flume</option>
+      <option value="shoal" data-zh="浅滩">Shoal</option>
+      <option value="custom" data-zh="自定义" hidden disabled>Custom</option>
+    </select>
+  </div>
+  <button id="edit" data-zh="编辑 JSON">Edit JSON</button>
+  <form id="solve" novalidate>
+    <div><label for="q" data-zh="流量 · m³/s">Flow · m³/s</label><input id="q" type="number" step="0.001" min="0.001" max="100000"></div>
+    <div><label for="energy" data-zh="目标比能 · m">Energy · m</label><input id="energy" type="number" step="0.001" min="0.001" max="1000"></div>
+    <button id="run" class="solid" data-zh="计算">Solve</button>
+  </form>
+  <button id="report"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v10M3 6l5 5 5-5M1 11v4h14v-4"/></svg><span data-zh="下载报告">Report</span></button>
+</div>
+<div id="editor" hidden>
+  <label for="json" data-zh="粘贴断面或完整报告。points 是按横距排序的 [横距, 高程]，最低点为 0。SI 单位，最多三位小数。">Paste a section or full report. Use [station, elevation] pairs in station order, minimum elevation 0. SI units, up to three decimal places.</label>
+  <textarea id="json" rows="7" spellcheck="false"></textarea>
+  <button id="apply" class="solid" data-zh="导入并计算">Apply</button>
+  <button id="cancel" data-zh="取消">Cancel</button>
+</div>
+<p id="error" role="alert"></p>
+<div id="work">
+  <div class="charts">
+    <section>
+      <div class="line"><h2 data-zh="过水断面">Wetted section</h2><span class="small" id="source"></span></div>
+      <svg id="section" role="img"></svg>
+      <div class="values" aria-live="polite">
+        <div><span data-zh="水深 · m">Depth · m</span><strong id="h"></strong></div>
+        <div><span data-zh="面积 · m²">Area · m²</span><strong id="area"></strong></div>
+        <div><span data-zh="平均流速 · m/s">Velocity · m/s</span><strong id="v"></strong></div>
+        <div><span data-zh="比能 · m">Energy · m</span><strong id="e"></strong></div>
+      </div>
+    </section>
+    <section>
+      <div class="line"><h2 data-zh="比能曲线">Specific energy</h2><button id="zoom" aria-pressed="false" data-zh="全水深">Full depth</button></div>
+      <svg id="curve" role="img"></svg>
+      <div class="legend">
+        <span><i></i><span data-zh="比能">Energy</span></span>
+        <span><i class="dash"></i><span id="target"></span></span>
+        <span><i class="dot"></i><span data-zh="等能点">Intersections</span></span>
+      </div>
+      <p class="small" id="window"></p>
+      <form id="probe" novalidate>
+        <label for="level" data-zh="水深 · m">Depth · m</label>
+        <input id="level" type="number" step="any" min="0.000000000001" required>
+        <button data-zh="查看水位">Inspect</button>
+      </form>
+      <p id="diagnostic" class="small" role="status"></p>
+    </section>
+  </div>
+  <div class="analysis">
+    <section>
+      <div class="line"><h2 data-zh="比能极小值">Energy minima</h2><span id="compare"></span></div>
+      <div class="stats">
+        <div><strong id="minimum"></strong><span data-zh="分段求解">By elevation band</span></div>
+        <div><strong id="coarse"></strong><span data-zh="30 等分扫描">30-interval scan</span></div>
+      </div>
+      <p id="sampled" class="small"></p>
+      <h3 data-zh="多个极小值的流量区间">Flows with multiple minima</h3>
+      <p id="rangeNote" class="small"></p>
+      <div id="windows"></div>
+      <h3 data-zh="转折点及岸顶">Turning points &amp; bank</h3>
+      <div id="turns"></div>
+      <div id="bank"></div>
+      <p id="best" class="small"></p>
+    </section>
+    <section>
+      <div class="line"><h2 data-zh="等能水深">Depths at target</h2><strong id="count"></strong></div>
+      <p id="meaning" class="small"></p>
+      <div id="alternates"></div>
+    </section>
+    <p id="note" class="small"></p>
+  </div>
+</div>
+</main>
+<footer class="wrap"><span data-zh="在浏览器内计算 · 刷新会清空更改">Computed in your browser · Refresh clears edits</span><a href="./LICENSE" data-zh="MIT 许可证">MIT licence</a></footer>
+<dialog id="info" aria-labelledby="heading">
+  <h2 id="heading" data-zh="计算原理">Method</h2>
+  <p data-zh="比能 E = h + Q²/(2gA²)，h 为相对最低点的水深，Q 为流量，A 为过水面积，g = 9.81 m/s²。断面图的两个方向采用不同比例。">Specific energy E = h + Q²/(2gA²), where h is depth above the lowest point, Q is flow, A is wetted area and g = 9.81 m/s². The section uses independent horizontal and vertical scales.</p>
+  <p data-zh="按各顶点高程划分水深范围。每段内面积最多为二次函数，水面宽度为一次或常数函数。检查各段内部和边界可发现粗略采样遗漏的极值。对照法按 30 等分扫描寻找低点后细化。">Vertex elevations divide the depth range into bands. Area is at most quadratic and surface width at most linear within each band. Checking interiors and boundaries can reveal extrema missed by coarse sampling. The comparison scans 30 equal intervals and refines candidate lows.</p>
+  <p data-zh="选择极值、岸顶或等能点以查看对应水位。岸顶取两端较低的高程，不外推。等能点是几何模型中的可能解，不能据此确定真实水位。">Select a turning point, bank or target intersection to inspect the water level. Calculation ends at the lower bank. Equal energies give possible model depths. Actual water level needs additional information.</p>
+  <p data-zh="假设静水压力、统一水位和均匀速度（α = 1）。即使有多个洼地也合并计算。忽略能量损失和回水效应。仅用于教学。">Assumes hydrostatic pressure, a common stage and uniform velocity (α = 1), even across disconnected pools. Losses and backwater effects are omitted. Educational use only.</p>
+  <p data-zh="弗劳德数 Fr = Q√(T/(gA³))，T 为水面宽度。滩地台阶处分别显示水位从下方和上方趋近时的值。Fr 穿过 1 时，比能可能转向。">Froude number Fr = Q√(T/(gA³)) uses surface width T. At a bench, read the values just below and above its elevation. A crossing of Fr = 1 can reverse the energy slope.</p>
+  <button class="solid" id="close" data-zh="关闭">Close</button>
+</dialog>
+</body>
+</html>
