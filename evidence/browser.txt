@@ -1,0 +1,4 @@
+Chromium 156.0.8078.79 local /riffletrace/
+1280 reload, EN/ZH, six axe scans, keyboard, flow thresholds, 4 roots, tangent, capped, import, 5 JSON downloads, assets, clean console
+390 reload, EN/ZH, six axe scans, keyboard, flow thresholds, 4 roots, tangent, capped, import, 5 JSON downloads, assets, clean console
+320 reload, EN/ZH, six axe scans, keyboard, flow thresholds, 4 roots, tangent, capped, import, 5 JSON downloads, assets, clean console
